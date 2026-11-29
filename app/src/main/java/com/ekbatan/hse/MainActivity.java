@@ -93,6 +93,8 @@ public class MainActivity extends Activity {
         features.add(() -> new IncidentFeature(this));
         features.add(() -> new BackupFeature(this));
         features.add(() -> new HseToolsFeature(this));
+                features.add(() -> new HseKnowledgeFeature(this));
+
         features.add(() -> new VisionAiFeature(this));
         LinearLayout foot=card();foot.setGravity(Gravity.CENTER);foot.setPadding(dp(12),dp(12),dp(12),dp(12));TextView f1=text("HSE AI PRO  •  نسخه ۴.۶.۵",12,INK);f1.setGravity(Gravity.CENTER);f1.setTypeface(Typeface.DEFAULT_BOLD);foot.addView(f1);TextView f2=text("Offline-First  •  پوسته لایه‌ای  •  اطلاعات اصلی روی دستگاه",11,MUTED);f2.setGravity(Gravity.CENTER);foot.addView(f2);content.addView(foot);refreshAll();
     }
