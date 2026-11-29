@@ -29,6 +29,9 @@ public final class HseUiTheme {
     public static final int NAVY = Color.rgb(16,35,51);
     public static final int CYAN = Color.rgb(0,151,167);
     public static final int GOLD = Color.rgb(214,154,35);
+    public static final int PURPLE = Color.rgb(103,58,183);
+    public static final int INDIGO = Color.rgb(40,53,147);
+    public static final int SKY = Color.rgb(3,155,229);
 
     public static int dp(Activity a, float value) {
         return (int)(value * a.getResources().getDisplayMetrics().density + .5f);
