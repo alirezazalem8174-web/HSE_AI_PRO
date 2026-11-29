@@ -4,6 +4,8 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.os.StatFs;
 import android.os.Looper;
+import android.graphics.Bitmap;
+
 import android.graphics.BitmapFactory;
 
 import com.google.ai.edge.litertlm.Backend;
@@ -191,7 +193,9 @@ public final class HseVisionAi implements AutoCloseable {
             ensureModel(progress);
             if (progress != null) progress.onProgress("در حال آماده‌سازی موتور هوش مصنوعی…", 0);
             ensureEngine(progress);
-            if (progress != null) progress.onProgress("در حال تحلیل تصویر HSE…", 0);
+                        File prepared = prepareImage(image);
+            if (progress != null) progress.onProgress("در حال تحلیل تصویر HSE… کمی صبر کنید، برنامه را نبندید.", 0);
+
 
             // A fresh conversation is intentional: it keeps each image analysis isolated and
             // avoids growing the KV cache between unrelated photos.
@@ -205,14 +209,50 @@ public final class HseVisionAi implements AutoCloseable {
                                 + HseHazardKnowledge.inspectionRubric() + "\n"
                                 + HseHazardKnowledge.outputContract() + "\n"
                                 + "پاسخ را فارسی، کوتاه اما عملیاتی و مناسب گزارش HSE بنویس. اگر هیچ ناایمنی مشخصی مشاهده نشد، همین موضوع را اعلام کن و از ساختن مورد فرضی خودداری کن.";
-                Contents contents = Contents.Companion.of(new Content.ImageFile(image.getAbsolutePath()), new Content.Text(prompt));
+                Contents contents = Contents.Companion.of(new Content.ImageFile(prepared.getAbsolutePath()), new Content.Text(prompt));
                 Message response = conversation.sendMessage(contents);
+                                if (prepared != null && !prepared.equals(image)) prepared.delete();
+
                 return response == null ? "پاسخی از مدل دریافت نشد." : response.toString().trim();
             }
         }
     }
 
-    private static void validateImage(File image) throws IOException {
+    
+       private File prepareImage(File image) throws IOException {
+        final int maxSide = 768;
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(image.getAbsolutePath(), bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw new IOException("فرمت تصویر قابل تشخیص نیست.");
+
+        int longest = Math.max(bounds.outWidth, bounds.outHeight);
+        if (longest <= maxSide && image.length() <= 900L * 1024L) return image;
+
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inSampleSize = 1;
+        while (longest / (opts.inSampleSize * 2) >= maxSide) opts.inSampleSize *= 2;
+        opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        Bitmap decoded = BitmapFactory.decodeFile(image.getAbsolutePath(), opts);
+        if (decoded == null) throw new IOException("باز کردن تصویر ناموفق بود.");
+
+        int w = decoded.getWidth(), h = decoded.getHeight();
+        float scale = Math.min(1f, (float) maxSide / (float) Math.max(w, h));
+        int nw = Math.max(1, Math.round(w * scale)), nh = Math.max(1, Math.round(h * scale));
+        Bitmap scaled = (nw == w && nh == h) ? decoded : Bitmap.createScaledBitmap(decoded, nw, nh, true);
+
+        File out = new File(context.getCacheDir(), "vision_" + System.currentTimeMillis() + ".jpg");
+        try (FileOutputStream fos = new FileOutputStream(out)) {
+            scaled.compress(Bitmap.CompressFormat.JPEG, 88, fos);
+            fos.flush();
+        } finally {
+            if (scaled != decoded) scaled.recycle();
+            decoded.recycle();
+        }
+        if (out.length() <= 0) throw new IOException("فشردهسازی تصویر ناموفق بود.");
+        return out;
+    }
+ private static void validateImage(File image) throws IOException {
         if (image.length() <= 0 || image.length() > 20L * 1024L * 1024L) {
             throw new IOException("حجم تصویر باید بین ۱ بایت و ۲۰MB باشد.");
         }
