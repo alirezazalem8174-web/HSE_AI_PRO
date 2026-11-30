@@ -35,14 +35,40 @@ public final class ExportPrintManager {
     public static File createPdf(File target, String title, String text) throws IOException {
         if(target==null) throw new IllegalArgumentException("target == null");
         String value=(text==null?"":text).trim(); if(value.isEmpty()) throw new IllegalArgumentException("داده‌ای برای PDF وجود ندارد");
+        String ttl=(title==null||title.trim().isEmpty())?"HSE AI PRO":title.trim();
         File parent=target.getParentFile(); if(parent!=null&&!parent.exists()&&!parent.mkdirs()) throw new IOException("مسیر PDF قابل ایجاد نیست");
-        android.util.DisplayMetrics dm=new android.util.DisplayMetrics();
-        int dpi=300, width=2480, height=3508, margin=180;
-        TextPaint paint=new TextPaint(Paint.ANTI_ALIAS_FLAG|Paint.SUBPIXEL_TEXT_FLAG); paint.setColor(android.graphics.Color.BLACK); paint.setTextSize(42); paint.setTypeface(Typeface.create("sans",Typeface.NORMAL));
-        int contentWidth=width-2*margin, contentHeight=height-2*margin;
-        StaticLayout layout=StaticLayout.Builder.obtain((title==null?"HSE AI PRO":title)+"\n\n"+value,0,(title==null?"HSE AI PRO":title).length()+2+value.length(),paint,contentWidth).setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(true).setLineSpacing(0,1.15f).setTextDirection(android.text.TextDirectionHeuristics.FIRSTSTRONG_RTL).build();
+        int width=2480, height=3508, margin=180, top=380, bottom=240;
+        TextPaint paint=new TextPaint(Paint.ANTI_ALIAS_FLAG|Paint.SUBPIXEL_TEXT_FLAG); paint.setColor(android.graphics.Color.rgb(20,30,50)); paint.setTextSize(42);
+        int contentWidth=width-2*margin, contentHeight=height-top-bottom;
+        StaticLayout layout=StaticLayout.Builder.obtain(value,0,value.length(),paint,contentWidth).setLineSpacing(10f,1f).setTextDirection(android.text.TextDirectionHeuristics.FIRSTSTRONG_RTL).setAlignment(Layout.Alignment.ALIGN_NORMAL).build();
+        String date=new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm",java.util.Locale.US).format(new java.util.Date());
         PdfDocument pdf=new PdfDocument();
-        try{int pages=Math.max(1,(int)Math.ceil(layout.getHeight()/(double)contentHeight));for(int i=0;i<pages;i++){PdfDocument.Page page=pdf.startPage(new PdfDocument.PageInfo.Builder(width,height,i+1).create());Canvas canvas=page.getCanvas();canvas.translate(margin,margin-i*contentHeight);layout.draw(canvas);pdf.finishPage(page);}try(FileOutputStream out=new FileOutputStream(target)){pdf.writeTo(out);out.flush();}return target;}finally{pdf.close();}
+        try{
+            int pages=Math.max(1,(int)Math.ceil(layout.getHeight()/(double)contentHeight));
+            for(int i=0;i<pages;i++){
+                PdfDocument.Page page=pdf.startPage(new PdfDocument.PageInfo.Builder(width,height,i+1).create());
+                Canvas canvas=page.getCanvas();
+                Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+                p.setColor(android.graphics.Color.rgb(15,40,80)); canvas.drawRect(0,0,width,300,p);
+                p.setColor(android.graphics.Color.rgb(0,150,160)); canvas.drawRect(0,300,width,314,p);
+                p.setColor(android.graphics.Color.WHITE); p.setTypeface(Typeface.DEFAULT_BOLD);
+                p.setTextSize(86); canvas.drawText("HSE AI PRO",margin,150,p);
+                p.setTextSize(40); p.setTypeface(Typeface.DEFAULT); canvas.drawText(date,margin,230,p);
+                p.setTextAlign(Paint.Align.RIGHT); p.setTextSize(62); p.setTypeface(Typeface.DEFAULT_BOLD);
+                canvas.drawText(ttl.length()>40?ttl.substring(0,40):ttl,width-margin,170,p);
+                canvas.save();
+                canvas.clipRect(margin,top,width-margin,top+contentHeight);
+                canvas.translate(margin,top-i*contentHeight);
+                layout.draw(canvas);
+                canvas.restore();
+                Paint f=new Paint(Paint.ANTI_ALIAS_FLAG); f.setColor(android.graphics.Color.LTGRAY); canvas.drawRect(margin,height-190,width-margin,height-186,f);
+                f.setColor(android.graphics.Color.GRAY); f.setTextSize(34);
+                canvas.drawText("HSE AI PRO  |  "+(i+1)+" / "+pages,margin,height-120,f);
+                pdf.finishPage(page);
+            }
+            try(FileOutputStream out=new FileOutputStream(target)){pdf.writeTo(out);out.flush();}
+            return target;
+        }finally{pdf.close();}
     }
 
     public static void print(Context c, String jobName, String text) {

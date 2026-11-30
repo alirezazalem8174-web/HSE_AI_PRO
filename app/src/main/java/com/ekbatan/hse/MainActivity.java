@@ -75,17 +75,18 @@ public class MainActivity extends Activity {
     void build(){
         scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(12),dp(10),dp(12),dp(30));scroll.addView(content);setContentView(shell(scroll));navigator=new HseSectionNavigator(this,scroll);
         // Professional product header: brand, system status and typography controls.
-        LinearLayout top=card();top.setPadding(dp(16),dp(12),dp(16),dp(12));top.setBackground(gradient(NAVY,TEAL,dp(18)));
+        LinearLayout top=card();top.setPadding(dp(16),dp(12),dp(16),dp(12));top.setBackground(box(Color.WHITE,BORDER,dp(16)));
         LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);
-        TextView mark=text("H",24,Color.WHITE);mark.setGravity(Gravity.CENTER);mark.setTypeface(Typeface.DEFAULT_BOLD);mark.setBackground(box(RED,RED,dp(30)));brand.addView(mark,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        LinearLayout brandText=new LinearLayout(this);brandText.setOrientation(LinearLayout.VERTICAL);brandText.setPadding(dp(12),0,0,0);TextView appName=text("HSE AI PRO",20,Color.WHITE);appName.setTypeface(Typeface.DEFAULT_BOLD);brandText.addView(appName);TextView appSub=text("سامانه هوشمند مدیریت ایمنی و HSE",12,Color.rgb(208,229,232));brandText.addView(appSub);brand.addView(brandText,new LinearLayout.LayoutParams(0,-2,1));brand.addView(badge("OFFLINE",GREEN),new LinearLayout.LayoutParams(-2,-2));top.addView(brand);
-        gapIn(top,10);TextView status=text("●  آماده‌به‌کار  •  داده‌ها روی دستگاه  •  بدون API پولی",12,Color.rgb(190,222,224));top.addView(status);
-        final TextView clock=text("",13,Color.WHITE);clock.setTypeface(Typeface.DEFAULT_BOLD);top.addView(clock);
-        final Runnable tick=new Runnable(){public void run(){try{android.icu.util.Calendar pc=android.icu.util.Calendar.getInstance(new android.icu.util.ULocale("fa_IR@calendar=persian"));java.util.Date d=new java.util.Date();String date=new android.icu.text.SimpleDateFormat("EEEE d MMMM y",new android.icu.util.ULocale("fa_IR@calendar=persian")).format(d);String time=new android.icu.text.SimpleDateFormat("HH:mm:ss",new android.icu.util.ULocale("fa_IR")).format(d);clock.setText("🕒 "+time+"   📅 "+date);}catch(Exception e){clock.setText(new java.util.Date().toString());}clock.postDelayed(this,1000);}};
+        TextView mark=text("H",24,Color.WHITE);mark.setGravity(Gravity.CENTER);mark.setTypeface(Typeface.DEFAULT_BOLD);mark.setBackground(box(TEAL,TEAL,dp(14)));brand.addView(mark,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        LinearLayout brandText=new LinearLayout(this);brandText.setOrientation(LinearLayout.VERTICAL);brandText.setPadding(dp(12),0,0,0);TextView appName=text("HSE AI PRO",20,NAVY);appName.setTypeface(Typeface.DEFAULT_BOLD);brandText.addView(appName);TextView appSub=text("سامانه هوشمند مدیریت ایمنی و HSE",12,MUTED);brandText.addView(appSub);brand.addView(brandText,new LinearLayout.LayoutParams(0,-2,1));brand.addView(badge("OFFLINE",GREEN),new LinearLayout.LayoutParams(-2,-2));top.addView(brand);
+        gapIn(top,10);TextView status=text("●  آماده‌به‌کار  •  داده‌ها روی دستگاه  •  بدون API پولی",12,MUTED);top.addView(status);
+        final TextView clock=text("",13,NAVY);clock.setTypeface(Typeface.DEFAULT_BOLD);top.addView(clock);
+        final Runnable tick=new Runnable(){public void run(){try{android.icu.util.Calendar pc=android.icu.util.Calendar.getInstance(new android.icu.util.ULocale("fa_IR@calendar=persian"));java.util.Date d=new java.util.Date();String date=new android.icu.text.SimpleDateFormat("EEEE d MMMM y",new android.icu.util.ULocale("fa_IR@calendar=persian")).format(d);String time=new android.icu.text.SimpleDateFormat("HH:mm:ss",new android.icu.util.ULocale("fa_IR")).format(d);clock.setText(time+"   |   "+date);}catch(Exception e){clock.setText(new java.util.Date().toString());}clock.postDelayed(this,1000);}};
         clock.post(tick);
-        LinearLayout fontRow=new LinearLayout(this);fontRow.setGravity(Gravity.CENTER_VERTICAL);TextView fontLabel=text("اندازه متن",12,Color.rgb(208,229,232));Button smaller=outline("A−"),larger=outline("A+");smaller.setTextColor(Color.WHITE);larger.setTextColor(Color.WHITE);smaller.setBackground(box(Color.rgb(34,83,90),Color.rgb(74,126,132),dp(10)));larger.setBackground(box(Color.rgb(34,83,90),Color.rgb(74,126,132),dp(10)));fontRow.addView(fontLabel,new LinearLayout.LayoutParams(0,dp(40),1));fontRow.addView(smaller,new LinearLayout.LayoutParams(dp(58),dp(40)));fontRow.addView(new Space(this),new LinearLayout.LayoutParams(dp(8),1));fontRow.addView(larger,new LinearLayout.LayoutParams(dp(58),dp(40)));top.addView(fontRow);
+        LinearLayout fontRow=new LinearLayout(this);fontRow.setGravity(Gravity.CENTER_VERTICAL);TextView fontLabel=text("اندازه متن",12,MUTED);Button smaller=outline("A−"),larger=outline("A+");smaller.setTextColor(NAVY);larger.setTextColor(NAVY);smaller.setBackground(box(BG,BORDER,dp(10)));larger.setBackground(box(BG,BORDER,dp(10)));fontRow.addView(fontLabel,new LinearLayout.LayoutParams(0,dp(40),1));fontRow.addView(smaller,new LinearLayout.LayoutParams(dp(58),dp(40)));fontRow.addView(new Space(this),new LinearLayout.LayoutParams(dp(8),1));fontRow.addView(larger,new LinearLayout.LayoutParams(dp(58),dp(40)));top.addView(fontRow);
         smaller.setOnClickListener(v->changeFontScale(-0.1f));larger.setOnClickListener(v->changeFontScale(0.1f));content.addView(top);gap(12);
         buildDashboard();
+        homeViews=new ArrayList<>();for(int i=0;i<content.getChildCount();i++)homeViews.add(content.getChildAt(i));
         features=new HseFeatureCoordinator(content,navigator);
         features.add(() -> new LibraryFeature(this));
         features.add(() -> new GlossaryFeature(this));
@@ -99,7 +100,12 @@ public class MainActivity extends Activity {
         features.add(() -> new HseKnowledgeFeature(this));
         features.add(() -> new VisionAiFeature(this));
         features.add(() -> new SupportFeature(this));
+        features.add(() -> new RiskMethodsFeature(this));
+        features.add(() -> new InspectionFeature(this));
+        features.add(() -> new ProgramTemplatesFeature(this));
         LinearLayout foot=card();foot.setGravity(Gravity.CENTER);foot.setPadding(dp(12),dp(12),dp(12),dp(12));TextView f1=text("HSE AI PRO  •  نسخه ۴.۶.۵",12,INK);f1.setGravity(Gravity.CENTER);f1.setTypeface(Typeface.DEFAULT_BOLD);foot.addView(f1);TextView f2=text("Offline-First  •  پوسته لایه‌ای  •  اطلاعات اصلی روی دستگاه",11,MUTED);f2.setGravity(Gravity.CENTER);foot.addView(f2);content.addView(foot);refreshAll();
+        homeViews.add(content.getChildAt(content.getChildCount()-1));
+        setupPages();
     }
 
     View shell(View body){
@@ -108,7 +114,7 @@ public class MainActivity extends Activity {
         LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);bar.setBackgroundColor(Color.WHITE);bar.setElevation(dp(8));bar.setPadding(dp(4),dp(6),dp(4),dp(6));
         String[][] it={{"🏠","خانه",""},{"🔎","بازرس","vision-ai"},{"⚠️","ریسک","risk"},{"📚","دانش","knowledge"},{"💬","پشتیبانی","support"}};
         for(String[] t:it){TextView v=text(t[0]+"\n"+t[1],11,NAVY);v.setGravity(Gravity.CENTER);v.setPadding(0,dp(6),0,dp(6));final String k=t[2];
-            v.setOnClickListener(x->{if(k.isEmpty())scroll.smoothScrollTo(0,0);else navigator.open(k);});
+            v.setOnClickListener(x->{if(k.isEmpty())showHome();else navigator.open(k);});
             bar.addView(v,new LinearLayout.LayoutParams(0,-2,1));}
         root.addView(bar,new LinearLayout.LayoutParams(-1,-2));
         return root;
@@ -119,8 +125,34 @@ public class MainActivity extends Activity {
         TextView desc=text("نمای سریع از وضعیت ثبت‌شده سامانه و دسترسی سریع به مهم‌ترین ابزارهای HSE",12,MUTED);nav.addView(desc);gapIn(nav,10);
         LinearLayout stats=new LinearLayout(this);stats.setOrientation(LinearLayout.HORIZONTAL);int[] statBg={Color.rgb(232,244,247),Color.rgb(237,247,240),Color.rgb(255,245,226),Color.rgb(253,235,237)};int[] statAccent={CYAN,GREEN,ORANGE,RED};for(int i=0;i<4;i++){TextView st=text("…",13,INK);st.setGravity(Gravity.CENTER);st.setTypeface(Typeface.DEFAULT_BOLD);st.setPadding(dp(5),dp(8),dp(5),dp(8));st.setBackground(box(statBg[i],statAccent[i],dp(14)));stats.addView(st,new LinearLayout.LayoutParams(0,dp(74),1));if(i<3)stats.addView(new Space(this),new LinearLayout.LayoutParams(dp(6),1));}nav.addView(stats);statsView=(TextView)stats.getChildAt(0);
         TextView s2=(TextView)stats.getChildAt(2),s3=(TextView)stats.getChildAt(4),s4=(TextView)stats.getChildAt(6);statsView.setTag("منابع\n…");s2.setTag("یادداشت\n…");s3.setTag("ریسک بالا\n…");s4.setTag("رویداد باز\n…");
-        gapIn(nav,12);TextView qh=text("دسترسی سریع",12,MUTED);qh.setTypeface(Typeface.DEFAULT_BOLD);nav.addView(qh);gapIn(nav,5);LinearLayout q=new LinearLayout(this);q.setOrientation(LinearLayout.HORIZONTAL);Button b1=outline("📚 کتابخانه"),b2=outline("📝 یادداشت"),b3=outline("⚠️ ریسک"),b4=outline("🚨 حوادث");Button[] bs={b1,b2,b3,b4};for(int i=0;i<bs.length;i++){q.addView(bs[i],new LinearLayout.LayoutParams(0,dp(46),1));if(i<3)q.addView(new Space(this),new LinearLayout.LayoutParams(dp(5),1));}nav.addView(q);b1.setOnClickListener(v->jump(libraryView));b2.setOnClickListener(v->jump(notesView));b3.setOnClickListener(v->jump(riskView));b4.setOnClickListener(v->jump(incidentView));addCard(nav);
+        gapIn(nav,12);LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);for(int r=0;r<(TILES.length+1)/2;r++){LinearLayout gr=new LinearLayout(this);for(int k=0;k<2;k++){int ix=r*2+k;if(ix>=TILES.length){gr.addView(new Space(this),new LinearLayout.LayoutParams(0,dp(72),1));continue;}final String[] t=TILES[ix];Button tb=outline(t[0]);tb.setTextColor(NAVY);tb.setBackground(box(Color.WHITE,BORDER,dp(14)));tb.setOnClickListener(v->navigator.open(t[1]));gr.addView(tb,new LinearLayout.LayoutParams(0,dp(72),1));if(k==0)gr.addView(new Space(this),new LinearLayout.LayoutParams(dp(8),1));}grid.addView(gr);gapIn(grid,8);}nav.addView(grid);
+        TextView rh=text("اخیراً باز شده",12,MUTED);rh.setTypeface(Typeface.DEFAULT_BOLD);nav.addView(rh);gapIn(nav,5);recentBox=new LinearLayout(this);recentBox.setOrientation(LinearLayout.VERTICAL);nav.addView(recentBox);renderRecent();addCard(nav);
     }
+    static final String[][] TILES={{"بازرس هوشمند","vision-ai"},{"ماتریس ریسک","risk"},{"روش‌های ریسک","risk-methods"},{"بازرسی و اقدام","inspection"},{"قالب برنامه‌ها","templates"},{"دانش HSE","knowledge"},{"ابزارهای HSE","hse-tools"},{"کتابخانه","library"},{"یادداشت‌ها","notes"},{"یادآورها","reminder"},{"حوادث","incident"},{"واژه‌نامه","glossary"},{"کتابخانه ریسک","risk_library"},{"پشتیبان‌گیری","backup"},{"پشتیبانی","support"}};
+    ArrayList<View> homeViews; LinearLayout recentBox, backBar; String currentKey=null;
+    void setupPages(){
+        backBar=new LinearLayout(this);backBar.setGravity(Gravity.CENTER_VERTICAL);backBar.setPadding(dp(4),dp(4),dp(4),dp(8));
+        Button back=outline("بازگشت به خانه");back.setTextColor(NAVY);back.setOnClickListener(v->showHome());backBar.addView(back,new LinearLayout.LayoutParams(-2,dp(44)));
+        content.addView(backBar,0);navigator.setOpenHandler(this::showSection);showHome();
+    }
+    void showHome(){currentKey=null;for(int i=0;i<content.getChildCount();i++){View c=content.getChildAt(i);c.setVisibility(c==backBar?View.GONE:(homeViews.contains(c)?View.VISIBLE:View.GONE));}renderRecent();scroll.scrollTo(0,0);}
+    void showSection(String key){
+        View target=navigator.get(key);if(target==null)return;
+        while(target.getParent()!=null&&target.getParent()!=content&&target.getParent() instanceof View)target=(View)target.getParent();
+        if(target.getParent()!=content)return;
+        currentKey=key;
+        for(int i=0;i<content.getChildCount();i++){View c=content.getChildAt(i);c.setVisibility(c==backBar||c==target?View.VISIBLE:View.GONE);}
+        try{SharedPreferences sp=getSharedPreferences("hse_ui",MODE_PRIVATE);String[] old=sp.getString("recent","").split(",");StringBuilder nb=new StringBuilder(key);int n=1;for(String o:old){if(o.isEmpty()||o.equals(key)||n>=4)continue;nb.append(',').append(o);n++;}sp.edit().putString("recent",nb.toString()).apply();}catch(Exception ignore){}
+        scroll.scrollTo(0,0);
+    }
+    void renderRecent(){
+        if(recentBox==null)return;recentBox.removeAllViews();
+        String r=getSharedPreferences("hse_ui",MODE_PRIVATE).getString("recent","");
+        int shown=0;for(String k:r.split(",")){for(String[] t:TILES){if(t[1].equals(k)){final String kk=k;Button b=outline(t[0]);b.setTextColor(NAVY);b.setOnClickListener(v->navigator.open(kk));recentBox.addView(b,new LinearLayout.LayoutParams(-1,dp(44)));shown++;}}}
+        if(shown==0)recentBox.addView(text("هنوز بخشی باز نشده است.",12,MUTED));
+    }
+    @Override public void onBackPressed(){if(currentKey!=null)showHome();else super.onBackPressed();}
+    void exportPdf(String title,String body){submitIo(()->{try{File f=new File(getCacheDir(),"HSE_"+System.currentTimeMillis()+".pdf");ExportPrintManager.createPdf(f,title,body);postUi(()->shareProfessionalPdf(f));}catch(Exception e){postUi(()->toast("PDF ساخته نشد: "+safeMsg(e)));}});}
     void jump(View v){if(v==null)return; for(Map.Entry<String,View> e: navigatorSnapshot().entrySet()){if(e.getValue()==v){navigator.open(e.getKey());return;}} scroll.postDelayed(()->scroll.smoothScrollTo(0,Math.max(0,v.getTop()-dp(8))),80);}
     Map<String,View> navigatorSnapshot(){Map<String,View> m=new LinkedHashMap<>();m.put("library",libraryView);m.put("notes",notesView);m.put("reminder",reminderView);m.put("risk",riskView);m.put("incident",incidentView);m.put("glossary",glossaryView);return m;}
 
