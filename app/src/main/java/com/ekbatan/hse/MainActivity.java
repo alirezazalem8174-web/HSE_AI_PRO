@@ -73,13 +73,16 @@ public class MainActivity extends Activity {
     TextView sectionHead(String icon,String s){TextView t=title(icon+"  "+s,19);t.setPadding(0,0,0,dp(8));return t;}
 
     void build(){
-        scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(12),dp(10),dp(12),dp(30));scroll.addView(content);setContentView(scroll);navigator=new HseSectionNavigator(this,scroll);
+        scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(12),dp(10),dp(12),dp(30));scroll.addView(content);setContentView(shell(scroll));navigator=new HseSectionNavigator(this,scroll);
         // Professional product header: brand, system status and typography controls.
         LinearLayout top=card();top.setPadding(dp(16),dp(12),dp(16),dp(12));top.setBackground(gradient(NAVY,TEAL,dp(18)));
         LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);
         TextView mark=text("H",24,Color.WHITE);mark.setGravity(Gravity.CENTER);mark.setTypeface(Typeface.DEFAULT_BOLD);mark.setBackground(box(RED,RED,dp(30)));brand.addView(mark,new LinearLayout.LayoutParams(dp(48),dp(48)));
         LinearLayout brandText=new LinearLayout(this);brandText.setOrientation(LinearLayout.VERTICAL);brandText.setPadding(dp(12),0,0,0);TextView appName=text("HSE AI PRO",20,Color.WHITE);appName.setTypeface(Typeface.DEFAULT_BOLD);brandText.addView(appName);TextView appSub=text("سامانه هوشمند مدیریت ایمنی و HSE",12,Color.rgb(208,229,232));brandText.addView(appSub);brand.addView(brandText,new LinearLayout.LayoutParams(0,-2,1));brand.addView(badge("OFFLINE",GREEN),new LinearLayout.LayoutParams(-2,-2));top.addView(brand);
         gapIn(top,10);TextView status=text("●  آماده‌به‌کار  •  داده‌ها روی دستگاه  •  بدون API پولی",12,Color.rgb(190,222,224));top.addView(status);
+        final TextView clock=text("",13,Color.WHITE);clock.setTypeface(Typeface.DEFAULT_BOLD);top.addView(clock);
+        final Runnable tick=new Runnable(){public void run(){try{android.icu.util.Calendar pc=android.icu.util.Calendar.getInstance(new android.icu.util.ULocale("fa_IR@calendar=persian"));java.util.Date d=new java.util.Date();String date=new android.icu.text.SimpleDateFormat("EEEE d MMMM y",new android.icu.util.ULocale("fa_IR@calendar=persian")).format(d);String time=new android.icu.text.SimpleDateFormat("HH:mm:ss",new android.icu.util.ULocale("fa_IR")).format(d);clock.setText("🕒 "+time+"   📅 "+date);}catch(Exception e){clock.setText(new java.util.Date().toString());}clock.postDelayed(this,1000);}};
+        clock.post(tick);
         LinearLayout fontRow=new LinearLayout(this);fontRow.setGravity(Gravity.CENTER_VERTICAL);TextView fontLabel=text("اندازه متن",12,Color.rgb(208,229,232));Button smaller=outline("A−"),larger=outline("A+");smaller.setTextColor(Color.WHITE);larger.setTextColor(Color.WHITE);smaller.setBackground(box(Color.rgb(34,83,90),Color.rgb(74,126,132),dp(10)));larger.setBackground(box(Color.rgb(34,83,90),Color.rgb(74,126,132),dp(10)));fontRow.addView(fontLabel,new LinearLayout.LayoutParams(0,dp(40),1));fontRow.addView(smaller,new LinearLayout.LayoutParams(dp(58),dp(40)));fontRow.addView(new Space(this),new LinearLayout.LayoutParams(dp(8),1));fontRow.addView(larger,new LinearLayout.LayoutParams(dp(58),dp(40)));top.addView(fontRow);
         smaller.setOnClickListener(v->changeFontScale(-0.1f));larger.setOnClickListener(v->changeFontScale(0.1f));content.addView(top);gap(12);
         buildDashboard();
@@ -93,12 +96,23 @@ public class MainActivity extends Activity {
         features.add(() -> new IncidentFeature(this));
         features.add(() -> new BackupFeature(this));
         features.add(() -> new HseToolsFeature(this));
-                features.add(() -> new HseKnowledgeFeature(this));
-
+        features.add(() -> new HseKnowledgeFeature(this));
         features.add(() -> new VisionAiFeature(this));
+        features.add(() -> new SupportFeature(this));
         LinearLayout foot=card();foot.setGravity(Gravity.CENTER);foot.setPadding(dp(12),dp(12),dp(12),dp(12));TextView f1=text("HSE AI PRO  •  نسخه ۴.۶.۵",12,INK);f1.setGravity(Gravity.CENTER);f1.setTypeface(Typeface.DEFAULT_BOLD);foot.addView(f1);TextView f2=text("Offline-First  •  پوسته لایه‌ای  •  اطلاعات اصلی روی دستگاه",11,MUTED);f2.setGravity(Gravity.CENTER);foot.addView(f2);content.addView(foot);refreshAll();
     }
 
+    View shell(View body){
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
+        root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);bar.setBackgroundColor(Color.WHITE);bar.setElevation(dp(8));bar.setPadding(dp(4),dp(6),dp(4),dp(6));
+        String[][] it={{"🏠","خانه",""},{"🔎","بازرس","vision-ai"},{"⚠️","ریسک","risk"},{"📚","دانش","knowledge"},{"💬","پشتیبانی","support"}};
+        for(String[] t:it){TextView v=text(t[0]+"\n"+t[1],11,NAVY);v.setGravity(Gravity.CENTER);v.setPadding(0,dp(6),0,dp(6));final String k=t[2];
+            v.setOnClickListener(x->{if(k.isEmpty())scroll.smoothScrollTo(0,0);else navigator.open(k);});
+            bar.addView(v,new LinearLayout.LayoutParams(0,-2,1));}
+        root.addView(bar,new LinearLayout.LayoutParams(-1,-2));
+        return root;
+    }
     void buildDashboard(){
         LinearLayout nav=card();nav.setPadding(dp(16),dp(16),dp(16),dp(16));
         LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);TextView sh=sectionHead("📊","داشبورد HSE");head.addView(sh,new LinearLayout.LayoutParams(0,-2,1));head.addView(badge("مرکز کنترل",TEAL));nav.addView(head);
