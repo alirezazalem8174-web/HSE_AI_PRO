@@ -31,7 +31,11 @@ public final class HseSectionNavigator {
     public int size() { return sections.size(); }
     public boolean contains(String key) { return key != null && sections.containsKey(key); }
 
+    private java.util.function.Consumer<String> openHandler;
+    public void setOpenHandler(java.util.function.Consumer<String> h) { openHandler = h; }
+
     public void open(String key) {
+        if (openHandler != null && sections.containsKey(key)) { openHandler.accept(key); return; }
         final View view = sections.get(key);
         if (view == null || scroll == null) return;
         scroll.postDelayed(() -> {
